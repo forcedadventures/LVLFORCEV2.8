@@ -205,21 +205,21 @@ body{padding-left:4px;padding-right:4px}
 .zero-btn,#tiltChip,#signal,#awakeLine,#wakeStatus{display:none!important}
 #pitchAct,#rollAct{display:none}
 #pitchMm,#rollMm{font-size:38px}
-.sunrow{flex:0 0 auto;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 4px}
-.suntile{position:relative;flex:1 1 0;max-width:260px;height:80px;border-radius:13px;border:2.5px solid transparent;
+.sunrow{flex:0 0 auto;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 4px}
+.suntile{position:relative;flex:1 1 0;max-width:245px;height:68px;border-radius:12px;border:2.5px solid transparent;
   background:
     linear-gradient(180deg,rgba(24,42,58,.96) 0%,rgba(8,14,20,.98) 56%,rgba(5,10,15,1) 100%) padding-box,
     linear-gradient(135deg,#65727e 0%,#f4f7fa 24%,#7e8b98 48%,#e4eaf0 72%,#53616e 100%) border-box;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 5px rgba(0,0,0,.65),0 3px 0 #0a1016,0 5px 12px rgba(0,0,0,.6),0 0 9px rgba(24,234,255,.22);
-  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;color:#ffd9a0;padding:0 12px;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;color:#ffd9a0;padding:0 11px;font-family:inherit;cursor:pointer;
   transition:transform .08s ease,box-shadow .12s ease}
-.suntile::before{content:"";position:absolute;inset:2px;border-radius:10px;border:1px solid rgba(24,234,255,.42);pointer-events:none}
+.suntile::before{content:"";position:absolute;inset:2px;border-radius:9px;border:1px solid rgba(24,234,255,.42);pointer-events:none}
 .suntile::after{content:"";position:absolute;left:10px;right:10px;top:1px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);pointer-events:none}
 .suntile:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.75),0 1px 0 #0a1016,0 2px 6px rgba(0,0,0,.55)}
-.suntile svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 4px rgba(24,234,255,.35))}
-.suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.06;min-width:0;gap:3px}
-.suntile b{font-size:24px;line-height:1.02;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.suntile small{font-size:14.5px;font-weight:700;letter-spacing:.4px;color:#c2f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:0}
+.suntile svg{width:29px;height:29px;flex:none;filter:drop-shadow(0 0 4px rgba(24,234,255,.35))}
+.suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.05;min-width:0;gap:2px}
+.suntile b{font-size:21px;line-height:1.02;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.suntile small{font-size:13px;font-weight:700;letter-spacing:.4px;color:#c2f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:0}
 .suntile.infotile{color:#aeeeff}
 .suntile.infotile::before{border-color:rgba(24,234,255,.52)}
 .suntile.infotile.hitch-ok::before{border-color:rgba(43,255,140,.85)}
@@ -229,42 +229,42 @@ body{padding-left:4px;padding-right:4px}
 .suntile.infotile.hitch-ok b{color:#2bff8c}
 .suntile.infotile.hitch-act b{color:#ffb020}
 .brandfoot{display:none!important}
-@media (min-height:820px){.suntile{height:90px;gap:14px}.suntile svg{width:38px;height:38px}.suntile b{font-size:26px}.suntile small{font-size:15.5px}}
-@media (max-height:700px){.suntile{height:60px;padding:0 9px;gap:8px}.suntile svg{width:26px;height:26px}.suntile b{font-size:19px}.suntile small{font-size:12px}}
-@media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:170px;flex:none;padding-bottom:2px}.suntile{width:100%;max-width:none;height:auto;min-height:66px}}
+@media (min-height:820px){.suntile{height:76px;gap:12px}.suntile svg{width:32px;height:32px}.suntile b{font-size:23px}.suntile small{font-size:14px}}
+@media (max-height:700px){.suntile{height:56px;padding:0 9px;gap:8px}.suntile svg{width:24px;height:24px}.suntile b{font-size:18px}.suntile small{font-size:11.5px}}
+@media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:164px;flex:none;padding-bottom:2px}.suntile{width:100%;max-width:none;height:auto;min-height:60px}}
 #hdrComp{cursor:pointer}
 #sNow,.sunleg,#btnComp,#btnAlign,.sundecl{display:none!important}
 #wxGrid b{white-space:normal;font-size:21px;line-height:1.15}
 #wxGrid b span{display:block;font-size:14px;margin-top:1px}
 #wxGrid div{padding:5px 10px 6px}
 .wxupd{margin:8px 0 2px;font-size:12px;letter-spacing:.5px;color:#9fb4c2;text-align:center}
-.top{position:relative;justify-content:center;gap:8px;padding:4px 42px 4px 6px;min-height:58px}
-.top .gear-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.top{position:relative;justify-content:center;gap:8px;padding:5px 44px 5px 6px;min-height:66px}
+.top .gear-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;font-size:19px}
 .top .titlebox{flex:0 1 auto;padding-right:2px}
 .top .title{font-size:15px;letter-spacing:1.5px}
-.top .chip{padding:6px 11px;min-width:74px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.top .chip b{font-size:22px;font-weight:700;line-height:1.05}
-.top .chip small{font-size:10.5px;font-weight:700;letter-spacing:.9px;margin-top:3px}
-.sigmini{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 12px;min-width:128px;border:1px solid #2b4a5e;border-radius:10px;background:rgba(8,20,30,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-.sigmini .sb{display:flex;align-items:flex-end;gap:2.5px;height:28px}
-.sigmini i{display:block;width:5.5px;border-radius:1.4px;background:#17303f}
-.sigmini i:nth-child(1){height:5px}.sigmini i:nth-child(2){height:7px}.sigmini i:nth-child(3){height:9px}.sigmini i:nth-child(4){height:11px}.sigmini i:nth-child(5){height:13px}.sigmini i:nth-child(6){height:15px}.sigmini i:nth-child(7){height:17px}.sigmini i:nth-child(8){height:19px}.sigmini i:nth-child(9){height:21px}.sigmini i:nth-child(10){height:24px}.sigmini i:nth-child(11){height:26px}.sigmini i:nth-child(12){height:28px}
-.sigmini small{font-size:12px;font-weight:700;letter-spacing:1px;line-height:1.1;color:#9eb9c9;white-space:nowrap}
+.top .chip{padding:7px 12px;min-width:78px;min-height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.top .chip b{font-size:23px;font-weight:800;line-height:1.04}
+.top .chip small{font-size:11px;font-weight:700;letter-spacing:.9px;margin-top:3px}
+.sigmini{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 12px;min-width:136px;min-height:56px;border:1px solid #2b4a5e;border-radius:10px;background:rgba(8,20,30,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.sigmini .sb{display:flex;align-items:flex-end;gap:2.5px;height:32px}
+.sigmini i{display:block;width:6px;border-radius:1.4px;background:#17303f}
+.sigmini i:nth-child(1){height:6px}.sigmini i:nth-child(2){height:8px}.sigmini i:nth-child(3){height:10px}.sigmini i:nth-child(4){height:13px}.sigmini i:nth-child(5){height:15px}.sigmini i:nth-child(6){height:17px}.sigmini i:nth-child(7){height:19px}.sigmini i:nth-child(8){height:22px}.sigmini i:nth-child(9){height:24px}.sigmini i:nth-child(10){height:27px}.sigmini i:nth-child(11){height:29px}.sigmini i:nth-child(12){height:32px}
+.sigmini small{font-size:13px;font-weight:800;letter-spacing:1px;line-height:1.1;color:#9eb9c9;white-space:nowrap}
 .sigmini.s-good i.on{background:#2bff8c;box-shadow:0 0 6px #2bff8c88}.sigmini.s-good small{color:#2bff8c}
 .sigmini.s-ok i.on{background:#ffb020;box-shadow:0 0 6px #ffb02088}.sigmini.s-ok small{color:#ffb020}
 .sigmini.s-bad i.on{background:#ff4d5e;box-shadow:0 0 6px #ff4d5e88}.sigmini.s-bad small{color:#ff4d5e}
 .battmini .sb{flex-direction:row-reverse}
-.battbox{min-width:66px;border-color:#2b4a5e;background:rgba(8,20,30,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.battbox{min-width:68px;border-color:#2b4a5e;background:rgba(8,20,30,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .battbox.s-good b{color:#2bff8c}.battbox.s-ok b{color:#ffb020}.battbox.s-bad b{color:#ff4d5e}
 .battbox small{color:#c2f0ff!important;letter-spacing:.3px!important}
-.top.has-batt{gap:4px;padding:4px 40px 4px 4px;min-height:60px}
-.top.has-batt .sigmini{flex:1 1 0;min-width:0;max-width:118px;padding:5px 4px}
-.top.has-batt .sigmini .sb{gap:1.5px;height:26px}
-.top.has-batt .sigmini i{width:3.8px}
-.top.has-batt .sigmini small{font-size:11px;font-weight:700;letter-spacing:.7px}
-.top.has-batt #hdrComp,.top.has-batt #battBox{flex:1 1 0;min-width:0;max-width:104px;padding:5px 4px}
-.top.has-batt #hdrComp b,.top.has-batt #battBox b{font-size:20px;line-height:1.05}
-.top.has-batt #hdrComp small,.top.has-batt #battBox small{font-size:10.5px;letter-spacing:.4px;margin-top:3px}
+.top.has-batt{gap:4px;padding:5px 42px 5px 4px;min-height:68px}
+.top.has-batt .sigmini{flex:1.1 1 0;min-width:0;max-width:128px;min-height:58px;padding:6px 5px}
+.top.has-batt .sigmini .sb{gap:1.5px;height:30px}
+.top.has-batt .sigmini i{width:4.2px}
+.top.has-batt .sigmini small{font-size:12px;font-weight:800;letter-spacing:.7px}
+.top.has-batt #hdrComp,.top.has-batt #battBox{flex:0.95 1 0;min-width:0;max-width:110px;min-height:58px;padding:6px 4px}
+.top.has-batt #hdrComp b,.top.has-batt #battBox b{font-size:21.5px;font-weight:800;line-height:1.04}
+.top.has-batt #hdrComp small,.top.has-batt #battBox small{font-size:11px;font-weight:700;letter-spacing:.3px;margin-top:3px}
 .top.has-batt #tiltChip{display:none}
 
 #splash{position:fixed;inset:0;z-index:50;background:#02070f;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
@@ -329,8 +329,8 @@ body{padding-left:4px;padding-right:4px}
   <header class="top">
     <div class="sigmini s-none" id="sigMini" aria-label="Signal strength"><div class="sb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="sigWord">SIGNAL</small></div>
     <div class="chip" id="hdrComp"><b id="hcBig">OFF</b><small id="hcLbl">COMPASS</small></div>
-    <div class="sigmini battmini s-none" id="battMini" aria-label="Battery level" style="display:none"><div class="sb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="battWord">BATTERY</small></div>
     <div class="chip battbox" id="battBox" aria-label="Battery percentage and voltage" style="display:none"><b id="battPct">--%</b><small id="battVolt">-- V</small></div>
+    <div class="sigmini battmini s-none" id="battMini" aria-label="Battery level" style="display:none"><div class="sb"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="battWord">BATTERY</small></div>
     <div class="chip" id="tiltChip"><b id="tiltVal">--</b><small id="tiltLbl">TILT</small></div>
     <button class="zero-btn" id="zeroBtn" aria-label="Hold to set zero">
       <svg viewBox="0 0 40 40">
@@ -1464,30 +1464,44 @@ refreshData();
   function onOrient(ev) {
     let h = null;
     if (typeof ev.webkitCompassHeading === 'number') h = ev.webkitCompassHeading;
-    else if (ev.absolute && typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
+    else if ((ev.absolute === true || ev.type === 'deviceorientationabsolute') && typeof ev.alpha === 'number') h = (360 - ev.alpha) % 360;
     if (h === null) return;
     heading = h;
     if (hdgSm === null) hdgSm = h;
     else hdgSm = (hdgSm + 0.25 * (((h - hdgSm + 540) % 360) - 180) + 360) % 360;
   }
 
-  async function toggleCompass() {
+  async function toggleCompass(opts) {
+    const quiet = !!(opts && opts.quiet === true);
     const btn = $('btnComp');
     if (compassOn) return;      // once enabled the compass stays on
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         const r = await DeviceOrientationEvent.requestPermission();
-        if (r !== 'granted') { note('MOTION & ORIENTATION ACCESS WAS NOT ALLOWED'); return; }
+        if (r !== 'granted') { if (!quiet) note('MOTION & ORIENTATION ACCESS WAS NOT ALLOWED'); return; }
       }
       window.addEventListener('deviceorientation', onOrient, true);
       window.addEventListener('deviceorientationabsolute', onOrient, true);
       compassOn = true;
       btn.textContent = 'COMPASS: ON'; btn.classList.add('on'); btn.disabled = true;
-      $('geoMsg').textContent = '';
-      if (decl === 0) note(sheet.classList.contains('open') ? 'NORTH NOT SET - SEE SETUP, COMPASS AND NORTH' : 'COMPASS ON - MAGNETIC NORTH');
+      if (!quiet) $('geoMsg').textContent = '';
+      if (!quiet && decl === 0) note(sheet.classList.contains('open') ? 'NORTH NOT SET - SEE SETUP, COMPASS AND NORTH' : 'COMPASS ON - MAGNETIC NORTH');
     } catch (e) {
-      note('COMPASS NOT AVAILABLE ON THIS DEVICE');
+      if (!quiet) note('COMPASS NOT AVAILABLE ON THIS DEVICE');
     }
+  }
+
+  // Auto-connect compass immediately on Android/standard browsers; on iOS, enable on first screen touch
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    const autoOnce = () => {
+      document.removeEventListener('pointerdown', autoOnce, true);
+      document.removeEventListener('touchend', autoOnce, true);
+      if (!compassOn) toggleCompass({ quiet: true });
+    };
+    document.addEventListener('pointerdown', autoOnce, true);
+    document.addEventListener('touchend', autoOnce, true);
+  } else {
+    toggleCompass({ quiet: true });
   }
 
   function setDecl(v) {

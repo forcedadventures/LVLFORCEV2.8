@@ -114,7 +114,7 @@ const unsigned long DIM_LOW_POWER_TIMEOUT_MS = 10UL * 60UL * 1000UL; // 10 min i
 const unsigned long DEEP_SLEEP_TIMEOUT_MS    = 15UL * 60UL * 1000UL; // +5 min (15 min total) -> standby deep sleep
 const unsigned long SAMPLE_INTERVAL_MS       = 50;                   // 20 Hz active
 const unsigned long SAMPLE_INTERVAL_LP_MS    = 250;                  // 4 Hz low-power
-const unsigned long DHT_INTERVAL_MS          = 2500;                 // DHT22 min interval >= 2 s
+const unsigned long DHT_INTERVAL_MS          = 2000;                 // DHT22 hardware min interval = 2.0 s
 const unsigned long DHT_STALE_FALLBACK_MS    = 30000;                // Fall back to IMU temp after 30 s
 const unsigned long BATTERY_INTERVAL_MS      = 30000;                // Read LiPo every 30 s
 const unsigned long BLE_ADV_CHECK_MS         = 10000;                // Watchdog advertising every 10 s
@@ -1411,7 +1411,7 @@ void setup() {
   unsigned long now = millis();
   lastSampleMs = now;
   lastActiveMs = now;
-  lastDhtMs = now - (DHT_INTERVAL_MS - 1500UL);
+  lastDhtMs = now - (DHT_INTERVAL_MS - 1200UL);
   lastBatteryMs = now;
   lastAdvCheckMs = now;
   lastTelemMs = now;
@@ -1560,8 +1560,8 @@ void loop() {
       }
     }
 
-    // DHT22 ambient temperature + humidity every 2.5 s (10 s in low-power)
-    unsigned long dhtPeriod = lowPowerActive ? 10000UL : DHT_INTERVAL_MS;
+    // DHT22 ambient temperature + humidity every 2.0 s (5 s in low-power)
+    unsigned long dhtPeriod = lowPowerActive ? 5000UL : DHT_INTERVAL_MS;
     if (now - lastDhtMs >= dhtPeriod) {
       lastDhtMs = now;
       float t = 0, h = 0;
