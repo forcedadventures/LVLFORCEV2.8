@@ -19,10 +19,12 @@
 //   - Tuned zero-lock (0.08 deg / 0.14 deg) & shock rejection
 //   - Real ambient temp from DHT22 (falls back to IMU die temp after 30 s)
 //   - Humidity %RH, LiPo voltage, BLE state & diagnostics over USB Serial
-//   - Battery-saving idle stages:
+//   - Battery-saving idle stages (NO motion wake):
 //       0-10 min  : Active (100-150 ms BLE adv, 20 Hz IMU, normal LED)
-//       10-30 min : Low-power dim (250-300 ms BLE adv, 4 Hz IMU, blip LED)
-//       30 min    : System-OFF deep sleep (~5 uA), wakes on CE09449 (D0)
+//       10-15 min : Low-power dim (250-300 ms BLE adv, 4 Hz IMU, blip LED)
+//       15+ min   : Standby deep sleep (IMU off, LED off, 1000 ms BLE beacon);
+//                   wakes on CE09449 (D0) touch OR phone app reconnecting.
+//                   (True System-OFF ~5 uA used for 3.20 V cutoff & SLEEP NOW)
 //   - NO Wi-Fi and NO ESP32 OTA (nRF52840 hardware)
 //
 // ARDUINO IDE SETUP:
@@ -109,7 +111,7 @@ enum : uint8_t {
 
 // ---------------- Power / Sleep Timings ------------------------------
 const unsigned long DIM_LOW_POWER_TIMEOUT_MS = 10UL * 60UL * 1000UL; // 10 min idle -> dim + 4 Hz
-const unsigned long DEEP_SLEEP_TIMEOUT_MS    = 30UL * 60UL * 1000UL; // 30 min idle -> System-OFF (~5 uA)
+const unsigned long DEEP_SLEEP_TIMEOUT_MS    = 15UL * 60UL * 1000UL; // +5 min (15 min total) -> standby deep sleep
 const unsigned long SAMPLE_INTERVAL_MS       = 50;                   // 20 Hz active
 const unsigned long SAMPLE_INTERVAL_LP_MS    = 250;                  // 4 Hz low-power
 const unsigned long DHT_INTERVAL_MS          = 2500;                 // DHT22 min interval >= 2 s
@@ -117,6 +119,9 @@ const unsigned long DHT_STALE_FALLBACK_MS    = 30000;                // Fall bac
 const unsigned long BATTERY_INTERVAL_MS      = 30000;                // Read LiPo every 30 s
 const unsigned long BLE_ADV_CHECK_MS         = 10000;                // Watchdog advertising every 10 s
 const unsigned long REPLY_RETRY_TIMEOUT_MS   = 500;                  // Bound stalled BLE reply retries
+const uint16_t BLE_ADV_ACTIVE_ITVL           = 160;                  // 100-150 ms active beacon
+const uint16_t BLE_ADV_LP_ITVL               = 400;                  // 250-300 ms low-power beacon
+const uint16_t BLE_ADV_STANDBY_ITVL          = 1600;                 // 1000-1050 ms standby wake beacon
 
 // =====================================================================
 // STORAGE STRUCTS (InternalFileSystem LittleFS)
@@ -1024,6 +1029,7 @@ uint16_t bleConnHandle = BLE_CONN_HANDLE_INVALID;
 char bleName[24];
 
 bool lowPowerActive = false;
+bool deepSleepActive = false;
 
 void buildTelemetry(uint8_t* b) {
   bool humOk  = dhtValid && isfinite(dhtHumidity) && dhtHumidity >= 0.0f && dhtHumidity <= 100.0f;
@@ -1102,7 +1108,6 @@ void onBleDisconnect(uint16_t connHandle, uint8_t reason) {
   cmdSubscribed = false;
   bleJustDisconnected = true;
   bleAdvRestartNeeded = true;
-  userActivityFlag = true;
   Serial.printf("BLE disconnected, reason 0x%02X\n", reason);
 }
 
@@ -1223,7 +1228,7 @@ void startBle() {
   updateConfigValue();
   uint8_t t[20]; buildTelemetry(t); telemSeq = 0; chTelem->write(t, 20);
 
-  startBleAdvertising(160); // 100-150 ms active beacon
+  startBleAdvertising(BLE_ADV_ACTIVE_ITVL); // 100-150 ms active beacon
   Serial.printf("BLE advertising as %s (+4 dBm)\n", bleName);
 }
 
@@ -1279,28 +1284,77 @@ void printStatusLine() {
   Serial.printf("FACTORY lock=%u fp=%.3f fr=%.3f fmap=%u/%u/%u userP=%.3f userR=%.3f motion=%.2f who=0x%02X ",
                 factoryLocked ? 1 : 0, factoryPitchOffset, factoryRollOffset,
                 fMapFwd, fMapRight, fMapUp, pitchOffset, rollOffset, gyroMotion, lastWhoAmI);
-  Serial.printf("vbat=%.2fV lp=%u ble=%s sub=%u rssi=%d ", batteryVolts, lowPowerActive ? 1 : 0, bleState, subMask, (int)bleRssi);
+  Serial.printf("vbat=%.2fV lp=%u ble=%s sub=%u rssi=%d ",
+                batteryVolts,
+                deepSleepActive ? 2 : (lowPowerActive ? 1 : 0),
+                bleState, subMask, (int)bleRssi);
   if (dhtValid) Serial.printf("dhtT=%.1fC dhtRH=%.1f%% age=%lus err=%u\n",
                               dhtTempC, dhtHumidity, (unsigned long)((millis() - lastDhtOkMs) / 1000UL), dhtLastErr);
   else          Serial.printf("dhtT=NA dhtRH=NA dhtErr=%u bit=%u (imuT=%.1fC)\n", dhtLastErr, dhtLastBit, imuTempFiltC);
 }
 
 void enterLowPowerMode() {
-  if (lowPowerActive) return;
+  if (lowPowerActive || deepSleepActive) return;
   lowPowerActive = true;
-  if (!bleConnected) startBleAdvertising(400); // 250-300 ms beacon
-  Serial.println("10-min idle: dim low-power mode (4 Hz IMU, 30-min System-OFF pending)");
+  if (!bleConnected) startBleAdvertising(BLE_ADV_LP_ITVL); // 250-300 ms beacon
+  Serial.println("10-min idle: dim low-power mode (4 Hz IMU, 15-min standby pending)");
+}
+
+void enterStandbyDeepSleep() {
+  if (deepSleepActive) return;
+  Serial.println("15-min idle: standby deep sleep (IMU/LED off, 1000 ms BLE beacon). Touch D0 or open app to wake.");
+  Serial.flush();
+
+  lowPowerActive = true;
+  deepSleepActive = true;
+  setLedState(0);
+  clearReplyQueue();
+
+  if (bleConnected && bleConnHandle != BLE_CONN_HANDLE_INVALID) {
+    Bluefruit.disconnect(bleConnHandle);
+    delay(60);
+  }
+
+  imuPowerOff();
+  sensorOk = false;
+  firstReading = true;
+  rawCount = 0;
+  rawIdx = 0;
+
+  if (!bleConnected) startBleAdvertising(BLE_ADV_STANDBY_ITVL); // 1000 ms phone-wake beacon
 }
 
 void exitLowPowerMode(bool fromBleConnect) {
   bool wasLP = lowPowerActive;
+  bool wasDeep = deepSleepActive;
   lowPowerActive = false;
-  if (!wasLP) return;
-  if (!fromBleConnect && !bleConnected) startBleAdvertising(160);
-  rawCount = 0; rawIdx = 0;
-  resetSampleTimer();
-  lastActiveMs = millis();
-  Serial.println("Woke to full active mode");
+  deepSleepActive = false;
+  if (!wasLP && !wasDeep) return;
+
+  unsigned long now = millis();
+  if (wasDeep) {
+    imuPowerOn();
+    bool imuFound = imuWake();
+    firstReading = true;
+    gyroInit = false;
+    stillGyroCount = 0;
+    rawCount = 0;
+    rawIdx = 0;
+    resetSampleTimer();
+    sensorOk = imuFound ? updateSensorBurst(now, SAMPLE_INTERVAL_MS * 0.001f) : false;
+    if (sensorOk) updateCalibratedAngles();
+    lastDhtMs = now - (DHT_INTERVAL_MS - 500UL);
+    Serial.printf("Woke from standby deep sleep (imu=%u who=0x%02X)\n", sensorOk ? 1 : 0, lastWhoAmI);
+  } else {
+    rawCount = 0;
+    rawIdx = 0;
+    resetSampleTimer();
+    Serial.println("Woke to full active mode");
+  }
+
+  if (!fromBleConnect && !bleConnected) startBleAdvertising(BLE_ADV_ACTIVE_ITVL);
+  lastSampleMs = now;
+  lastActiveMs = now;
 }
 
 void setup() {
@@ -1384,34 +1438,36 @@ void loop() {
   if (bleJustDisconnected) {
     bleJustDisconnected = false;
     clearReplyQueue();
-    lastActiveMs = now;
+    if (!deepSleepActive && !lowPowerActive) lastActiveMs = now;
   }
   if (digitalRead(TOUCH_PIN) == HIGH) {
     exitLowPowerMode(bleConnected);
     lastActiveMs = now;
   }
   // Safe BLE advertising restart & 10 s watchdog
+  uint16_t targetAdvItvl = deepSleepActive ? BLE_ADV_STANDBY_ITVL
+                                           : (lowPowerActive ? BLE_ADV_LP_ITVL : BLE_ADV_ACTIVE_ITVL);
   if (!bleConnected) {
     if (bleAdvRestartNeeded) {
       bleAdvRestartNeeded = false;
-      startBleAdvertising(lowPowerActive ? 400 : 160);
+      startBleAdvertising(targetAdvItvl);
       lastAdvCheckMs = now;
     } else if (now - lastAdvCheckMs >= BLE_ADV_CHECK_MS) {
       lastAdvCheckMs = now;
       if (!Bluefruit.Advertising.isRunning()) {
-        startBleAdvertising(lowPowerActive ? 400 : 160);
+        startBleAdvertising(targetAdvItvl);
       }
     }
   }
 
-  // Power state machine runs even if a phone stays connected while idle:
-  // 0-10 min active -> 10-30 min low-power -> 30 min System-OFF (touch D0 wakes)
+  // Power state machine runs even if a phone stays connected while idle (NO motion wake):
+  // 0-10 min active -> 10-15 min low-power -> 15+ min standby deep sleep (D0 touch or app wakes)
   unsigned long idleMs = now - lastActiveMs;
-  if (!lowPowerActive && idleMs >= DIM_LOW_POWER_TIMEOUT_MS) {
+  if (!lowPowerActive && !deepSleepActive && idleMs >= DIM_LOW_POWER_TIMEOUT_MS) {
     enterLowPowerMode();
   }
-  if (idleMs >= DEEP_SLEEP_TIMEOUT_MS) {
-    enterDeepSleep();
+  if (!deepSleepActive && idleMs >= DEEP_SLEEP_TIMEOUT_MS) {
+    enterStandbyDeepSleep();
   }
 
   // Apply buffered BLE config writes safely on the main loop thread
@@ -1490,39 +1546,37 @@ void loop() {
     if (!defer) queueReply(op, st);
   }
 
-  // IMU burst sampling
-  unsigned long sampInterval = lowPowerActive ? SAMPLE_INTERVAL_LP_MS : SAMPLE_INTERVAL_MS;
-  if (now - lastSampleMs >= sampInterval) {
-    lastSampleMs = now;
-    sensorOk = updateSensorBurst(now, sampInterval * 0.001f);
-    if (sensorOk) {
-      updateCalibratedAngles();
-      if (gyroMotion > 1.0f) {
-        exitLowPowerMode(bleConnected);
-        lastActiveMs = now;
+  // IMU burst sampling (paused while in standby deep sleep; NO motion wake)
+  if (!deepSleepActive) {
+    unsigned long sampInterval = lowPowerActive ? SAMPLE_INTERVAL_LP_MS : SAMPLE_INTERVAL_MS;
+    if (now - lastSampleMs >= sampInterval) {
+      lastSampleMs = now;
+      sensorOk = updateSensorBurst(now, sampInterval * 0.001f);
+      if (sensorOk) {
+        updateCalibratedAngles();
+      } else if (now - lastImuRetryMs >= 1000) {
+        lastImuRetryMs = now;
+        imuWake();
       }
-    } else if (now - lastImuRetryMs >= 1000) {
-      lastImuRetryMs = now;
-      imuWake();
     }
-  }
 
-  // DHT22 ambient temperature + humidity every 2.5 s (10 s in low-power)
-  unsigned long dhtPeriod = lowPowerActive ? 10000UL : DHT_INTERVAL_MS;
-  if (now - lastDhtMs >= dhtPeriod) {
-    lastDhtMs = now;
-    float t = 0, h = 0;
-    if (readDHT22(t, h)) {
-      dhtTempC = t; dhtHumidity = h; dhtValid = true;
-      lastDhtOkMs = now;
-      tempFiltC = t; tempValid = true;
-    } else if (dhtValid && (now - lastDhtOkMs >= DHT_STALE_FALLBACK_MS)) {
-      dhtValid = false;
-      dhtTempC = NAN;
-      dhtHumidity = NAN;
-      if (imuTempValid) {
-        tempFiltC = imuTempFiltC;
-        tempValid = true;
+    // DHT22 ambient temperature + humidity every 2.5 s (10 s in low-power)
+    unsigned long dhtPeriod = lowPowerActive ? 10000UL : DHT_INTERVAL_MS;
+    if (now - lastDhtMs >= dhtPeriod) {
+      lastDhtMs = now;
+      float t = 0, h = 0;
+      if (readDHT22(t, h)) {
+        dhtTempC = t; dhtHumidity = h; dhtValid = true;
+        lastDhtOkMs = now;
+        tempFiltC = t; tempValid = true;
+      } else if (dhtValid && (now - lastDhtOkMs >= DHT_STALE_FALLBACK_MS)) {
+        dhtValid = false;
+        dhtTempC = NAN;
+        dhtHumidity = NAN;
+        if (imuTempValid) {
+          tempFiltC = imuTempFiltC;
+          tempValid = true;
+        }
       }
     }
   }
@@ -1618,7 +1672,9 @@ void loop() {
   }
 
   // Status LED (active-LOW onboard RGB)
-  if (!sensorOk) {
+  if (deepSleepActive) {
+    setLedState(0); // Standby deep sleep: LED completely off
+  } else if (!sensorOk) {
     setLedState(1); // Red: sensor fault
   } else if (bleConnected) {
     setLedState(2); // Green: connected
@@ -1629,7 +1685,7 @@ void loop() {
   }
 
   // Gentle yield to keep nRF52 CPU cool & battery-friendly
-  delay(lowPowerActive ? 40 : 10);
+  delay(deepSleepActive ? 200 : (lowPowerActive ? 40 : 10));
 
   if (reqReboot && (now - actionReqMs >= 600)) {
     Serial.flush();

@@ -205,21 +205,21 @@ body{padding-left:4px;padding-right:4px}
 .zero-btn,#tiltChip,#signal,#awakeLine,#wakeStatus{display:none!important}
 #pitchAct,#rollAct{display:none}
 #pitchMm,#rollMm{font-size:36px}
-.sunrow{flex:0 0 auto;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 6px}
-.suntile{position:relative;flex:1 1 0;max-width:210px;height:50px;border-radius:11px;border:2.5px solid transparent;
+.sunrow{flex:0 0 auto;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 4px max(2px,env(safe-area-inset-bottom))}
+.suntile{position:relative;flex:1 1 0;max-width:240px;height:66px;border-radius:12px;border:2.5px solid transparent;
   background:
     linear-gradient(180deg,rgba(24,42,58,.96) 0%,rgba(8,14,20,.98) 56%,rgba(5,10,15,1) 100%) padding-box,
     linear-gradient(135deg,#65727e 0%,#f4f7fa 24%,#7e8b98 48%,#e4eaf0 72%,#53616e 100%) border-box;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 5px rgba(0,0,0,.65),0 3px 0 #0a1016,0 5px 12px rgba(0,0,0,.6),0 0 9px rgba(24,234,255,.22);
-  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;color:#ffd9a0;padding:0 12px;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;color:#ffd9a0;padding:0 10px;font-family:inherit;cursor:pointer;
   transition:transform .08s ease,box-shadow .12s ease}
-.suntile::before{content:"";position:absolute;inset:2px;border-radius:8px;border:1px solid rgba(24,234,255,.42);pointer-events:none}
+.suntile::before{content:"";position:absolute;inset:2px;border-radius:9px;border:1px solid rgba(24,234,255,.42);pointer-events:none}
 .suntile::after{content:"";position:absolute;left:10px;right:10px;top:1px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);pointer-events:none}
 .suntile:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.75),0 1px 0 #0a1016,0 2px 6px rgba(0,0,0,.55)}
-.suntile svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 0 4px rgba(24,234,255,.35))}
-.suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;min-width:0}
-.suntile b{font-size:15px;line-height:1.08;font-weight:700;letter-spacing:1.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.suntile small{font-size:9px;letter-spacing:1.2px;color:#9fd8f5;white-space:nowrap;margin-top:2px}
+.suntile svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 4px rgba(24,234,255,.35))}
+.suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.06;min-width:0;gap:2px}
+.suntile b{font-size:21px;line-height:1.04;font-weight:800;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.suntile small{font-size:13px;font-weight:700;letter-spacing:.5px;color:#c2f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:0}
 .suntile.infotile{color:#aeeeff}
 .suntile.infotile::before{border-color:rgba(24,234,255,.52)}
 .suntile.infotile.hitch-ok::before{border-color:rgba(43,255,140,.85)}
@@ -228,9 +228,9 @@ body{padding-left:4px;padding-right:4px}
 .suntile.infotile.hitch-act{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 5px rgba(0,0,0,.65),0 3px 0 #0a1016,0 0 12px rgba(255,176,32,.42)}
 .suntile.infotile.hitch-ok b{color:#2bff8c}
 .suntile.infotile.hitch-act b{color:#ffb020}
-.brandfoot{flex:none;text-align:center;font-size:13px;font-weight:600;letter-spacing:4px;color:#cfefff;text-shadow:0 0 10px rgba(24,234,255,.55);padding:3px 0 max(2px,env(safe-area-inset-bottom));opacity:.92}
-@media (max-height:700px){.suntile{height:44px;padding:0 10px}.suntile svg{width:20px;height:20px}.suntile b{font-size:13.5px}}
-@media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:148px;flex:none}.suntile{width:100%;max-width:none;height:auto;min-height:52px}}
+.brandfoot{display:none!important}
+@media (max-height:700px){.suntile{height:58px;padding:0 9px;gap:8px}.suntile svg{width:26px;height:26px}.suntile b{font-size:18.5px}.suntile small{font-size:12px}}
+@media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:166px;flex:none;padding-bottom:2px}.suntile{width:100%;max-width:none;height:auto;min-height:62px}}
 #hdrComp{cursor:pointer}
 #sNow,.sunleg,#btnComp,#btnAlign,.sundecl{display:none!important}
 #wxGrid b{white-space:normal;font-size:21px;line-height:1.15}
@@ -247,20 +247,23 @@ body{padding-left:4px;padding-right:4px}
 .sigmini{padding:6px 10px}
 
 .titlebox{padding-right:8px}
-.sigmini{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 10px;min-width:116px;border:1px solid #2b4a5e;border-radius:9px;background:rgba(8,20,30,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.sigmini .sb{display:flex;align-items:flex-end;gap:2.5px;height:24px}
-.sigmini i{display:block;width:5px;border-radius:1.2px;background:#17303f}
-.sigmini i:nth-child(1){height:4px}.sigmini i:nth-child(2){height:6px}.sigmini i:nth-child(3){height:8px}.sigmini i:nth-child(4){height:9px}.sigmini i:nth-child(5){height:11px}.sigmini i:nth-child(6){height:13px}.sigmini i:nth-child(7){height:15px}.sigmini i:nth-child(8){height:17px}.sigmini i:nth-child(9){height:19px}.sigmini i:nth-child(10){height:20px}.sigmini i:nth-child(11){height:22px}.sigmini i:nth-child(12){height:24px}
-.sigmini small{font-size:9px;letter-spacing:.8px;color:#8da8b8;white-space:nowrap}
+.sigmini{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 10px;min-width:136px;border:1px solid #2b4a5e;border-radius:10px;background:rgba(8,20,30,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.sigmini .sb{display:flex;align-items:flex-end;gap:2.5px;height:28px}
+.sigmini i{display:block;width:5.5px;border-radius:1.4px;background:#17303f}
+.sigmini i:nth-child(1){height:5px}.sigmini i:nth-child(2){height:7px}.sigmini i:nth-child(3){height:9px}.sigmini i:nth-child(4){height:11px}.sigmini i:nth-child(5){height:13px}.sigmini i:nth-child(6){height:15px}.sigmini i:nth-child(7){height:17px}.sigmini i:nth-child(8){height:19px}.sigmini i:nth-child(9){height:21px}.sigmini i:nth-child(10){height:24px}.sigmini i:nth-child(11){height:26px}.sigmini i:nth-child(12){height:28px}
+.sigmini small{font-size:12px;font-weight:700;letter-spacing:.3px;line-height:1.1;color:#9eb9c9;white-space:nowrap}
 .sigmini.s-good i.on{background:#2bff8c;box-shadow:0 0 6px #2bff8c88}.sigmini.s-good small{color:#2bff8c}
 .sigmini.s-ok i.on{background:#ffb020;box-shadow:0 0 6px #ffb02088}.sigmini.s-ok small{color:#ffb020}
 .sigmini.s-bad i.on{background:#ff4d5e;box-shadow:0 0 6px #ff4d5e88}.sigmini.s-bad small{color:#ff4d5e}
 .battmini .sb{flex-direction:row-reverse}
-.top.has-batt{gap:5px;padding:2px 40px 2px 6px}
-.top.has-batt .sigmini{min-width:74px;padding:4px 6px}
-.top.has-batt .sigmini .sb{gap:1.5px;height:20px}
-.top.has-batt .sigmini i{width:3.5px}
-.top.has-batt .sigmini small{font-size:8px;letter-spacing:.3px}
+.top.has-batt{gap:5px;padding:3px 39px 3px 3px;min-height:56px}
+.top.has-batt .sigmini{flex:1 1 0;min-width:0;max-width:168px;padding:5px 5px}
+.top.has-batt .sigmini .sb{gap:2px;height:28px}
+.top.has-batt .sigmini i{width:5px}
+.top.has-batt .sigmini small{font-size:12px;font-weight:700;letter-spacing:.1px}
+.top.has-batt #hdrComp{flex:0 0 auto;min-width:52px;padding:4px 5px}
+.top.has-batt #hdrComp b{font-size:16px}
+.top.has-batt #hdrComp small{font-size:8px;letter-spacing:.5px}
 .top.has-batt #tiltChip{display:none}
 
 #splash{position:fixed;inset:0;z-index:50;background:#02070f;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
@@ -566,7 +569,6 @@ body{padding-left:4px;padding-right:4px}
   <div class="bar1"></div>
   <div class="bar2"></div>
   <div class="foot"><b>LVLFORCE</b><span id="linkState">CONNECTING...</span></div>
-  <div class="brandfoot">LVLFORCE</div>
   <div id="awakeLine" class="awake-line"></div>
   <div id="wakeStatus" class="wake-status">Keeping screen awake while LVLFORCE is open</div>
 
@@ -1560,6 +1562,17 @@ refreshData();
   <div class="live"><span id="lvP">FRONT/REAR --</span><span id="lvR">LEFT/RIGHT --</span><span id="lvS">--</span></div>
 </div>
 <div class="wrap">
+<div class="card" id="updCard"><h3>UPDATES</h3>
+<div class="kv"><span>This App</span><b id="updAppVer">V2.8</b><span>Latest App</span><b id="updLatestApp">--</b><span>Unit Firmware</span><b id="updUnitFw">--</b><span>Latest FW</span><b id="updLatestFw">--</b></div>
+<div class="hitchHero" id="updHero"><b id="updStatus">READY TO CHECK</b><small id="updSub">Connect to internet to check &amp; cache updates for offline camp use.</small></div>
+<div class="updprog" id="updProgWrap"><div class="bar" id="updProgBar"></div><small id="updProgTxt">0%</small></div>
+<div class="row"><button id="updCheckBtn">Check for Updates</button><button class="good" id="updAppBtn" style="display:none">Download App Update</button></div>
+<div class="row"><button class="good" id="updBleBtn">Update Unit via Bluetooth</button><button class="ghost" id="updPickBtn">Flash .bin File</button></div>
+<input id="updFileInp" type="file" accept=".bin" style="display:none">
+<div class="row" style="align-items:center;margin-top:6px"><input id="updRepoInp" type="text" placeholder="GitHub repo (owner/repo)" style="font-size:13px;padding:7px"><button id="updRepoSave" class="ghost" style="flex:0 0 auto;min-width:90px;padding:8px">Save Repo</button></div>
+<p style="margin-top:10px">Backup option: Wi-Fi mode restarts the unit as a hotspot so you can upload a <code>.bin</code> from a browser.</p>
+<div class="row"><button class="ghost" id="uWifi">Restart in Wi-Fi mode</button><button class="ghost" id="uReboot">Restart unit</button></div>
+</div>
 <div class="card"><h3>MOUNTING AND ZERO</h3>
 <ol><li><b>Step 1</b> with the van roughly level and still.</li>
 <li>Raise the <b>FRONT</b> (jockey end) about 120 mm, keep still, then <b>Step 2</b>.</li>
@@ -1620,17 +1633,6 @@ refreshData();
 <span>IMU WHO_AM_I</span><b id="dWho">--</b>
 <span>Health / Seq</span><b id="dSeq">--</b>
 </div></div>
-<div class="card" id="updCard"><h3>UPDATES</h3>
-<div class="kv"><span>This App</span><b id="updAppVer">V2.8</b><span>Latest App</span><b id="updLatestApp">--</b><span>Unit Firmware</span><b id="updUnitFw">--</b><span>Latest FW</span><b id="updLatestFw">--</b></div>
-<div class="hitchHero" id="updHero"><b id="updStatus">READY TO CHECK</b><small id="updSub">Connect to internet to check &amp; cache updates for offline camp use.</small></div>
-<div class="updprog" id="updProgWrap"><div class="bar" id="updProgBar"></div><small id="updProgTxt">0%</small></div>
-<div class="row"><button id="updCheckBtn">Check for Updates</button><button class="good" id="updAppBtn" style="display:none">Download App Update</button></div>
-<div class="row"><button class="good" id="updBleBtn">Update Unit via Bluetooth</button><button class="ghost" id="updPickBtn">Flash .bin File</button></div>
-<input id="updFileInp" type="file" accept=".bin" style="display:none">
-<div class="row" style="align-items:center;margin-top:6px"><input id="updRepoInp" type="text" placeholder="GitHub repo (owner/repo)" style="font-size:13px;padding:7px"><button id="updRepoSave" class="ghost" style="flex:0 0 auto;min-width:90px;padding:8px">Save Repo</button></div>
-<p style="margin-top:10px">Backup option: Wi-Fi mode restarts the unit as a hotspot so you can upload a <code>.bin</code> from a browser.</p>
-<div class="row"><button class="ghost" id="uWifi">Restart in Wi-Fi mode</button><button class="ghost" id="uReboot">Restart unit</button></div>
-</div>
 </div></div>
 <div id="manual" class="ovl">
 <div class="sbar"><div class="r1"><span class="ttl">MOUNTING BY HAND</span><button id="mBack">&#8592; BACK</button></div>
@@ -1708,7 +1710,9 @@ window.setMiniSignal=function(n,cls,label){
   const e=$('sigMini'); if(!e) return; const k=n?Math.max(1,Math.min(12,n)):0;
   e.querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on',i<k)); e.className='sigmini '+cls;
   const w={'s-good':'STRONG','s-ok':'FAIR','s-bad':'WEAK'}[cls]||'NO LINK';
-  $('sigWord').textContent=(label&&label!=='--'&&cls!=='s-none')?(w+' · '+label):w;
+  const top=document.querySelector('header.top');
+  const compact=!!(top&&top.classList.contains('has-batt'));
+  $('sigWord').textContent=(label&&label!=='--'&&cls!=='s-none')?(compact?label:(w+' · '+label)):w;
 };
 window.setMiniBattery=function(d){
   const e=$('battMini'), top=document.querySelector('header.top');
@@ -2042,7 +2046,7 @@ function updateInfoUI(){
     if(info.connected && d && typeof d.jockeyMm==='number' && h){
       const currFront=-d.jockeyMm;
       const need=Math.round(h.frontMm-currFront);
-      if(Math.abs(need)<=5){ ib.textContent='HITCH ✓'; is.textContent='AT SAVED '+Math.round(h.frontMm)+'MM'; it.classList.add('hitch-ok'); }
+      if(Math.abs(need)<=5){ ib.textContent='HITCH ✓'; is.textContent='SAVED '+Math.round(h.frontMm)+'MM'; it.classList.add('hitch-ok'); }
       else if(need>5){ ib.textContent='+'+need+'mm'; is.textContent='RAISE HITCH'; it.classList.add('hitch-act'); }
       else { ib.textContent='-'+Math.abs(need)+'mm'; is.textContent='LOWER HITCH'; it.classList.add('hitch-act'); }
     } else if(info.connected){
