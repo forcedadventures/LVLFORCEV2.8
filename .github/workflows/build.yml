@@ -153,7 +153,28 @@ jobs:
           cd android
           chmod +x gradlew
           if [ -n "$ANDROID_KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_PASS" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASS" ]; then
-            echo "$ANDROID_KEYSTORE_B64" | base64 -d > /tmp/lvlforce.jks
+            python3 - <<'PY'
+          import base64, os, re, sys
+          raw = os.environ["ANDROID_KEYSTORE_B64"]
+          raw = re.sub(r"-----(?:BEGIN|END)[^-]*-----", "", raw)
+          clean = re.sub(r"\s+|\ufeff", "", raw)
+          bad = sorted(set(re.findall(r"[^A-Za-z0-9+/=]", clean)))
+          print(f"ANDROID_KEYSTORE_B64 raw_len={len(raw)} clean_len={len(clean)} mod4={len(clean)%4} has_bad_chars={bool(bad)}")
+          if bad:
+              print("::error::ANDROID_KEYSTORE_B64 contains non-base64 characters. Re-copy from PowerShell using [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)).")
+              sys.exit(1)
+          if not clean:
+              print("::error::ANDROID_KEYSTORE_B64 is empty.")
+              sys.exit(1)
+          try:
+              data = base64.b64decode(clean, validate=True)
+          except Exception as e:
+              print(f"::error::ANDROID_KEYSTORE_B64 failed base64 decode: {e}")
+              sys.exit(1)
+          with open("/tmp/lvlforce.jks", "wb") as f:
+              f.write(data)
+          print(f"Decoded keystore bytes={len(data)}")
+          PY
             ./gradlew assembleRelease               -Pandroid.injected.signing.store.file=/tmp/lvlforce.jks               -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASS"               -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS"               -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASS"
             cp app/build/outputs/apk/release/app-release.apk ../LVLFORCE-V2.8.apk
             rm -f /tmp/lvlforce.jks
