@@ -206,20 +206,20 @@ body{padding-left:4px;padding-right:4px}
 #pitchAct,#rollAct{display:none}
 #pitchMm,#rollMm{font-size:38px}
 .sunrow{flex:0 0 auto;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 4px}
-.suntile{position:relative;flex:1 1 0;max-width:245px;height:68px;border-radius:12px;border:2.5px solid transparent;
+.suntile{position:relative;flex:1 1 0;max-width:250px;height:68px;border-radius:12px;border:2.5px solid transparent;
   background:
     linear-gradient(180deg,rgba(24,42,58,.96) 0%,rgba(8,14,20,.98) 56%,rgba(5,10,15,1) 100%) padding-box,
     linear-gradient(135deg,#65727e 0%,#f4f7fa 24%,#7e8b98 48%,#e4eaf0 72%,#53616e 100%) border-box;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 5px rgba(0,0,0,.65),0 3px 0 #0a1016,0 5px 12px rgba(0,0,0,.6),0 0 9px rgba(24,234,255,.22);
-  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;color:#ffd9a0;padding:0 11px;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;color:#ffd9a0;padding:0 8px;font-family:inherit;cursor:pointer;
   transition:transform .08s ease,box-shadow .12s ease}
 .suntile::before{content:"";position:absolute;inset:2px;border-radius:9px;border:1px solid rgba(24,234,255,.42);pointer-events:none}
 .suntile::after{content:"";position:absolute;left:10px;right:10px;top:1px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);pointer-events:none}
 .suntile:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.75),0 1px 0 #0a1016,0 2px 6px rgba(0,0,0,.55)}
-.suntile svg{width:29px;height:29px;flex:none;filter:drop-shadow(0 0 4px rgba(24,234,255,.35))}
-.suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.05;min-width:0;gap:2px}
-.suntile b{font-size:21px;line-height:1.02;font-weight:800;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.suntile small{font-size:13px;font-weight:700;letter-spacing:.4px;color:#c2f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:0}
+.suntile svg{width:28px;height:28px;flex:none;filter:drop-shadow(0 0 4px rgba(24,234,255,.35))}
+.suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.0;min-width:0;gap:3px}
+.suntile b{font-size:24px;line-height:1.0;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.suntile small{font-size:15px;line-height:1.02;font-weight:700;letter-spacing:.2px;color:#c2f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:0}
 .suntile.infotile{color:#aeeeff}
 .suntile.infotile::before{border-color:rgba(24,234,255,.52)}
 .suntile.infotile.hitch-ok::before{border-color:rgba(43,255,140,.85)}
@@ -229,9 +229,9 @@ body{padding-left:4px;padding-right:4px}
 .suntile.infotile.hitch-ok b{color:#2bff8c}
 .suntile.infotile.hitch-act b{color:#ffb020}
 .brandfoot{display:none!important}
-@media (min-height:820px){.suntile{height:76px;gap:12px}.suntile svg{width:32px;height:32px}.suntile b{font-size:23px}.suntile small{font-size:14px}}
-@media (max-height:700px){.suntile{height:56px;padding:0 9px;gap:8px}.suntile svg{width:24px;height:24px}.suntile b{font-size:18px}.suntile small{font-size:11.5px}}
-@media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:164px;flex:none;padding-bottom:2px}.suntile{width:100%;max-width:none;height:auto;min-height:60px}}
+@media (min-height:820px){.suntile{height:74px;gap:10px}.suntile svg{width:30px;height:30px}.suntile b{font-size:25.5px}.suntile small{font-size:16px}}
+@media (max-height:700px){.suntile{height:56px;padding:0 7px;gap:7px}.suntile svg{width:24px;height:24px}.suntile b{font-size:20px}.suntile small{font-size:13px}}
+@media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:168px;flex:none;padding-bottom:2px}.suntile{width:100%;max-width:none;height:auto;min-height:60px}}
 #hdrComp{cursor:pointer}
 #sNow,.sunleg,#btnComp,#btnAlign,.sundecl{display:none!important}
 #wxGrid b{white-space:normal;font-size:21px;line-height:1.15}
@@ -256,7 +256,10 @@ body{padding-left:4px;padding-right:4px}
 .battmini .sb{flex-direction:row-reverse}
 .battbox{min-width:68px;border-color:#2b4a5e;background:rgba(8,20,30,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .battbox.s-good b{color:#2bff8c}.battbox.s-ok b{color:#ffb020}.battbox.s-bad b{color:#ff4d5e}
-.battbox small{color:#c2f0ff!important;letter-spacing:.3px!important}
+.battbox.chg{border-color:#ffe066;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(255,224,102,.32)}
+.battbox.chg b{color:#ffe066}
+.battbox.chg small{color:#ffe999!important}
+.battbox small{color:#c2f0ff!important;letter-spacing:.2px!important}
 .top.has-batt{gap:4px;padding:5px 42px 5px 4px;min-height:68px}
 .top.has-batt .sigmini{flex:1.1 1 0;min-width:0;max-width:128px;min-height:58px;padding:6px 5px}
 .top.has-batt .sigmini .sb{gap:1.5px;height:30px}
@@ -1746,10 +1749,11 @@ window.setMiniBattery=function(d){
   e.className='sigmini battmini '+cls;
   const w=$('battWord'); if(w) w.textContent='BATTERY';
   if(box){
-    box.className='chip battbox '+cls;
+    const isChg=!!d.charging, isUsb=!!d.usbPower;
+    box.className='chip battbox '+cls+(isChg?' chg':'');
     const bp=$('battPct'), bv=$('battVolt');
-    if(bp) bp.textContent=pct+'%';
-    if(bv) bv.textContent=d.batteryV.toFixed(2)+'V';
+    if(bp) bp.textContent=(isChg||isUsb?'⚡':'')+pct+'%';
+    if(bv) bv.textContent=(isChg?'CHG ':isUsb&&pct>=98?'FULL ':isUsb?'USB ':'')+d.batteryV.toFixed(2)+'V';
   }
 };
 
@@ -2132,8 +2136,9 @@ function updateInfoUI(){
   });
   if(showExt){
     if($('dBatt')){
-      $('dBatt').textContent=d.hasBattery?(d.batteryV.toFixed(2)+' V · '+d.batteryPct+'%'):'--';
-      $('dBatt').style.color=d.hasBattery?(d.batteryPct>=50?'#2bff8c':(d.batteryPct>=20?'#ffb020':'#ff4d5e')):'';
+      const cTxt=d.charging?' · Charging ⚡':(d.usbPower?(d.batteryPct>=98?' · USB Full ⚡':' · USB Plugged'):'');
+      $('dBatt').textContent=d.hasBattery?(d.batteryV.toFixed(2)+' V · '+d.batteryPct+'%'+cTxt):'--';
+      $('dBatt').style.color=d.charging?'#ffe066':(d.hasBattery?(d.batteryPct>=50?'#2bff8c':(d.batteryPct>=20?'#ffb020':'#ff4d5e')):'');
     }
     if($('dEnvTemp')) $('dEnvTemp').textContent=(d.tempValid&&typeof d.temp==='number'&&d.temp>-90)?(d.temp.toFixed(1)+' °C'):'--';
     if($('dHum')) $('dHum').textContent=(d.hasHumidity&&typeof d.humidity==='number')?(d.humidity.toFixed(1)+'% RH'):'--';

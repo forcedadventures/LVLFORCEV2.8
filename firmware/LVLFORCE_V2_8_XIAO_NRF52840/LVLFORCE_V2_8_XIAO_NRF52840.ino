@@ -63,6 +63,7 @@ using namespace Adafruit_LittleFS_Namespace;
 #define VBAT_EN_NRF_PIN      NRF_GPIO_PIN_MAP(0, 14)    // Battery divider enable -> P0.14 (KEEP LOW!)
 #define VBAT_ADC_PIN         PIN_VBAT                   // P0.31 SAADC (AIN7)
 #define HICHG_NRF_PIN        NRF_GPIO_PIN_MAP(0, 13)    // Charge rate select (KEEP INPUT = 50 mA!)
+#define VBAT_CHG_NRF_PIN     NRF_GPIO_PIN_MAP(0, 17)    // BQ25101 /CHG status (LOW while charging)
 
 // Onboard P25Q16H QSPI Flash pins (for deep power-down 0xB9 before System-OFF)
 #define QSPI_CS_NRF_PIN      NRF_GPIO_PIN_MAP(0, 25)
@@ -189,11 +190,15 @@ uint8_t dhtLastBit = 0;
 unsigned long lastDhtMs = 0;
 unsigned long lastDhtOkMs = 0;
 
-// Battery voltage & low-battery protection (120 mAh LiPo)
+// Battery voltage, charging status & low-battery protection (120 mAh LiPo)
 float batteryVolts = 0.0f;
+bool usbPowerPresent = false;
+bool battCharging = false;
 unsigned long lastBatteryMs = 0;
+unsigned long lastChargeMs = 0;
 uint8_t lowBattCount = 0;
 const float LOW_BATT_CUTOFF_V = 3.20f;
+bool bleStackStarted = false;
 
 // Gyro motion & bias tracking
 const float GYRO_BIAS_ALPHA = 0.01f, GYRO_MOTION_ALPHA = 0.15f;
@@ -421,8 +426,23 @@ void qspiWake()      { qspiBitBangCmd(0xAB); } // Release from Deep Power-Down
 // =====================================================================
 void batteryInit() {
   nrf_gpio_cfg_input(HICHG_NRF_PIN, NRF_GPIO_PIN_NOPULL);
+  nrf_gpio_cfg_input(VBAT_CHG_NRF_PIN, NRF_GPIO_PIN_NOPULL);
   nrf_gpio_cfg_output(VBAT_EN_NRF_PIN);
   nrf_gpio_pin_clear(VBAT_EN_NRF_PIN);
+}
+
+void readChargeStatus() {
+  uint32_t usbReg = 0;
+  if (bleStackStarted) {
+    if (sd_power_usbregstatus_get(&usbReg) != NRF_SUCCESS) usbReg = 0;
+  } else {
+    usbReg = NRF_POWER->USBREGSTATUS;
+  }
+  bool usbOn = (usbReg & POWER_USBREGSTATUS_VBUSDETECT_Msk) != 0;
+  // BQ25101 /CHG is open-drain active-LOW while actively charging; gate by USB VBUS
+  bool chgActive = usbOn && (nrf_gpio_pin_read(VBAT_CHG_NRF_PIN) == 0);
+  usbPowerPresent = usbOn;
+  battCharging = chgActive;
 }
 
 float readBatteryVolts() {
@@ -1045,7 +1065,11 @@ void buildTelemetry(uint8_t* b) {
   if (lowPowerActive) flags |= 0x40;
   if (dhtValid)       flags |= 0x80;
 
-  b[0] = 1; b[1] = flags;
+  uint8_t verExt = 0x01;
+  if (usbPowerPresent) verExt |= 0x10;
+  if (battCharging)    verExt |= 0x20;
+
+  b[0] = verExt; b[1] = flags;
   put16(b, 2, clamp16(pitchCalOut * 100.0f));
   put16(b, 4, clamp16(rollCalOut * 100.0f));
   put16(b, 6, tempValid ? clamp16((tempFiltC + tempOffsetC) * 10.0f) : -990);
@@ -1185,6 +1209,7 @@ void startBle() {
     Serial.println("ERROR: Bluefruit.begin() failed!");
     return;
   }
+  bleStackStarted = true;
   Bluefruit.setTxPower(4); // +4 dBm max reliable power on nRF52840
   Bluefruit.setName(bleName);
   // 20-40 ms preferred connection interval -> smooth 10 Hz notifications
@@ -1284,8 +1309,8 @@ void printStatusLine() {
   Serial.printf("FACTORY lock=%u fp=%.3f fr=%.3f fmap=%u/%u/%u userP=%.3f userR=%.3f motion=%.2f who=0x%02X ",
                 factoryLocked ? 1 : 0, factoryPitchOffset, factoryRollOffset,
                 fMapFwd, fMapRight, fMapUp, pitchOffset, rollOffset, gyroMotion, lastWhoAmI);
-  Serial.printf("vbat=%.2fV lp=%u ble=%s sub=%u rssi=%d ",
-                batteryVolts,
+  Serial.printf("vbat=%.2fV usb=%u chg=%u lp=%u ble=%s sub=%u rssi=%d ",
+                batteryVolts, usbPowerPresent ? 1 : 0, battCharging ? 1 : 0,
                 deepSleepActive ? 2 : (lowPowerActive ? 1 : 0),
                 bleState, subMask, (int)bleRssi);
   if (dhtValid) Serial.printf("dhtT=%.1fC dhtRH=%.1f%% age=%lus err=%u\n",
@@ -1397,8 +1422,9 @@ void setup() {
   if (sensorOk) updateCalibratedAngles();
   Serial.printf("[BOOT 4] IMU sensorOk=%u who=0x%02X\n", sensorOk ? 1 : 0, lastWhoAmI);
 
+  readChargeStatus();
   readBatteryVolts();
-  Serial.printf("[BOOT 4a] vbat=%.2fV\n", batteryVolts);
+  Serial.printf("[BOOT 4a] vbat=%.2fV usb=%u chg=%u\n", batteryVolts, usbPowerPresent ? 1 : 0, battCharging ? 1 : 0);
   Serial.println("[BOOT 4b] DHT22 will start in ~1.5 s");
 
   Serial.printf("LVLFORCE XIAO nRF52840 Sense (%s) jockey=%u track=%u factoryLock=%u vbat=%.2fV\n",
@@ -1413,6 +1439,7 @@ void setup() {
   lastActiveMs = now;
   lastDhtMs = now - (DHT_INTERVAL_MS - 1200UL);
   lastBatteryMs = now;
+  lastChargeMs = now;
   lastAdvCheckMs = now;
   lastTelemMs = now;
 
@@ -1581,11 +1608,24 @@ void loop() {
     }
   }
 
+  // USB / BQ25101 charging status check every 1 s (triggers immediate voltage refresh on plug/unplug)
+  if (now - lastChargeMs >= 1000UL) {
+    lastChargeMs = now;
+    bool prevUsb = usbPowerPresent;
+    bool prevChg = battCharging;
+    readChargeStatus();
+    if (usbPowerPresent != prevUsb || battCharging != prevChg) {
+      readBatteryVolts();
+      lastBatteryMs = now;
+    }
+  }
+
   // Periodic LiPo voltage check + low-battery cutoff (protects 120 mAh cell)
-  if (now - lastBatteryMs >= BATTERY_INTERVAL_MS) {
+  unsigned long battPeriod = usbPowerPresent ? 10000UL : BATTERY_INTERVAL_MS;
+  if (now - lastBatteryMs >= battPeriod) {
     lastBatteryMs = now;
     readBatteryVolts();
-    if (batteryVolts > 1.0f && batteryVolts < LOW_BATT_CUTOFF_V) {
+    if (!usbPowerPresent && batteryVolts > 1.0f && batteryVolts < LOW_BATT_CUTOFF_V) {
       if (++lowBattCount >= 2) {
         Serial.printf("LOW BATTERY (%.2fV) -> entering System-OFF deep sleep\n", batteryVolts);
         enterDeepSleep();

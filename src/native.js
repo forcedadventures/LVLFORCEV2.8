@@ -212,6 +212,9 @@ function parseTelemetry(dv) {
 
   // Optional extended telemetry (bytes 17..19 on XIAO nRF52840 Build 2; 17-byte C6/V2 untouched)
   const hasExt = dv.byteLength >= 20;
+  const hdr0 = dv.getUint8(0);
+  const usbPower = hasExt && !!(hdr0 & 0x10);
+  const charging = hasExt && !!(hdr0 & 0x20);
   const hasHumidityFlag = hasExt && !!(flags & 0x10);
   const hasBatteryFlag = hasExt && !!(flags & 0x20);
   const lowPower = hasExt && !!(flags & 0x40);
@@ -271,6 +274,8 @@ function parseTelemetry(dv) {
     hasExt,
     hasHumidity: humidity !== null,
     hasBattery: batteryV !== null,
+    usbPower,
+    charging,
     lowPower,
     tempFromDht,
     humidity,
