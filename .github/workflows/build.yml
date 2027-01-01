@@ -257,6 +257,7 @@ jobs:
           set_plist NSBluetoothAlwaysUsageDescription string "LVLFORCE uses Bluetooth to connect to your caravan level sensor."
           set_plist NSBluetoothPeripheralUsageDescription string "LVLFORCE uses Bluetooth to connect to your caravan level sensor."
           set_plist NSLocationWhenInUseUsageDescription string "LVLFORCE uses your location to show sun path and local weather for your site."
+          set_plist NSMotionUsageDescription string "LVLFORCE uses device orientation and motion sensors for the live compass and sun direction."
 
       - name: Apply AppIcon from icon.png
         run: |
