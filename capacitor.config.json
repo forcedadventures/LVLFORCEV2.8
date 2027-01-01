@@ -1,0 +1,23 @@
+{
+  "appId": "com.lvlforce.app",
+  "appName": "LVLFORCE",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#02070f"
+  },
+  "android": {
+    "backgroundColor": "#02070f"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Looking for LVLFORCE units...",
+        "cancel": "Cancel",
+        "availableDevices": "Units found",
+        "noDeviceFound": "No LVLFORCE unit found"
+      }
+    }
+  }
+}
