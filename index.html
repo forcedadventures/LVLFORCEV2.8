@@ -220,6 +220,7 @@ body{padding-left:4px;padding-right:4px}
 .suntile .tcol{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.0;min-width:0;gap:3px}
 .suntile b{font-size:24px;line-height:1.0;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .suntile small{font-size:15px;line-height:1.02;font-weight:700;letter-spacing:.2px;color:#c2f0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:0}
+.suntile b .fl-tag{font-size:12px;font-weight:800;letter-spacing:.4px;opacity:.9;margin-right:4px;vertical-align:middle}
 .suntile.infotile{color:#aeeeff}
 .suntile.infotile::before{border-color:rgba(24,234,255,.52)}
 .suntile.infotile.hitch-ok::before{border-color:rgba(43,255,140,.85)}
@@ -229,8 +230,8 @@ body{padding-left:4px;padding-right:4px}
 .suntile.infotile.hitch-ok b{color:#2bff8c}
 .suntile.infotile.hitch-act b{color:#ffb020}
 .brandfoot{display:none!important}
-@media (min-height:820px){.suntile{height:74px;gap:10px}.suntile svg{width:30px;height:30px}.suntile b{font-size:25.5px}.suntile small{font-size:16px}}
-@media (max-height:700px){.suntile{height:56px;padding:0 7px;gap:7px}.suntile svg{width:24px;height:24px}.suntile b{font-size:20px}.suntile small{font-size:13px}}
+@media (min-height:820px){.suntile{height:74px;gap:10px}.suntile svg{width:30px;height:30px}.suntile b{font-size:25.5px}.suntile b .fl-tag{font-size:13px}.suntile small{font-size:16px}}
+@media (max-height:700px){.suntile{height:56px;padding:0 7px;gap:7px}.suntile svg{width:24px;height:24px}.suntile b{font-size:20px}.suntile b .fl-tag{font-size:10.5px}.suntile small{font-size:13px}}
 @media (orientation:landscape) and (max-height:520px){.sunrow{flex-direction:column;width:168px;flex:none;padding-bottom:2px}.suntile{width:100%;max-width:none;height:auto;min-height:60px}}
 #hdrComp{cursor:pointer}
 #sNow,.sunleg,#btnComp,#btnAlign,.sundecl{display:none!important}
@@ -1762,16 +1763,32 @@ const fire=id=>$(id).dispatchEvent(new MouseEvent('click',{bubbles:true}));
 $('sunTile').onclick=()=>fire('sunCircle'); $('hdrComp').onclick=()=>fire('hdgCircle');
 setInterval(()=>{
   const sb=$('sunBig'), ss=$('sunSub'), hb=$('hdgBig'), hl=$('hdgLbl'), hs=$('hdgSub');
-  const td=window.__telem;
-  if(td && td.hasHumidity && typeof td.humidity==='number'){
-    const tStr=(td.tempValid && typeof td.temp==='number' && td.temp>-90)?(td.temp.toFixed(1)+'\u00B0C'):'--';
-    $('stBig').textContent=tStr;
-    $('stBig').style.color='#7fe8ff';
-    $('stSub').textContent='RH '+td.humidity.toFixed(1)+'%';
-  } else if(sb){
-    $('stBig').textContent=sb.textContent;
-    $('stBig').style.color=sb.getAttribute('fill')||'';
-    $('stSub').textContent=(ss&&ss.textContent&&ss.textContent!=='FOR SITE')?ss.textContent:'SUN';
+  const td=window.__telem, big=$('stBig'), sub=$('stSub'), wx=window.__lvlWx;
+  if(big && sub){
+    if(td && td.hasHumidity && typeof td.humidity==='number'){
+      delete big.dataset.wxKey;
+      const tStr=(td.tempValid && typeof td.temp==='number' && td.temp>-90)?(td.temp.toFixed(1)+'\u00B0C'):'--';
+      big.textContent=tStr;
+      big.style.color='#7fe8ff';
+      sub.textContent='RH '+td.humidity.toFixed(1)+'%';
+    } else if(wx && typeof wx.fl==='number' && isFinite(wx.fl)){
+      const flR=Math.round(wx.fl), rain=(typeof wx.rain==='number'&&isFinite(wx.rain))?wx.rain:0, pp=(typeof wx.pp==='number'&&isFinite(wx.pp))?Math.round(wx.pp):0;
+      const key=flR+'|'+rain.toFixed(1)+'|'+pp;
+      if(big.dataset.wxKey!==key){
+        big.dataset.wxKey=key;
+        const tag=document.createElement('span');
+        tag.className='fl-tag';
+        tag.textContent='FEELS';
+        big.replaceChildren(tag, document.createTextNode(flR+'\u00B0C'));
+      }
+      big.style.color=rain>0?'#7fe8ff':'#ffd9a0';
+      sub.textContent=(rain>0?(rain.toFixed(1)+'mm \u00B7 '+pp+'%'):('DRY \u00B7 '+pp+'%'));
+    } else if(sb){
+      delete big.dataset.wxKey;
+      big.textContent=sb.textContent;
+      big.style.color=sb.getAttribute('fill')||'';
+      sub.textContent=(ss&&ss.textContent&&ss.textContent!=='FOR SITE')?ss.textContent:'SUN';
+    }
   }
   if(hb){ $('hcBig').textContent=hb.textContent; $('hcBig').style.color=hb.getAttribute('fill')||''; $('hcLbl').textContent=(hl.textContent==='FACING')?('FACING '+(hs.textContent||'')).trim():'COMPASS'; }
 },500);
@@ -1828,6 +1845,7 @@ const WXC=c=>c===0?'CLEAR':c===1?'MOSTLY CLEAR':c===2?'PART CLOUD':c===3?'OVERCA
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const hhmm=ts=>{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function wxShow(w,stale){
+  window.__lvlWx=w;
   $('wxTemp').innerHTML=Math.round(w.t)+'\u00B0 <span>FEELS '+Math.round(w.fl)+'\u00B0</span>';
   $('wxRain').innerHTML=(w.rain>0?w.rain.toFixed(1)+' mm':'DRY')+' <span>'+w.pp+'% NEXT 3H</span>';
   $('wxWind').innerHTML=Math.round(w.ws)+' km/h <span>'+C16[Math.round(w.wd/22.5)%16]+' \u00B7 GUST '+Math.round(w.wg)+'</span>';
@@ -1850,9 +1868,15 @@ async function wxLoad(force){
   }catch(e){ if(same) wxShow(c.w,true); else $('wxUpd').textContent='NO SIGNAL - WEATHER NEEDS INTERNET'; }
 }
 const sheetEl=$('sunSheet');
+try{
+  const _wxc=JSON.parse(ls.get('lvl_wx')||'null');
+  if(_wxc&&_wxc.w&&typeof _wxc.w.fl==='number') window.__lvlWx=_wxc.w;
+}catch(e){}
+wxLoad(false);
+let _wxBgTick=0;
 new MutationObserver(()=>{ if(sheetEl.classList.contains('open')) wxLoad(false); }).observe(sheetEl,{attributes:true,attributeFilter:['class']});
-new MutationObserver(()=>{ if(sheetEl.classList.contains('open')) wxLoad(false); }).observe($('sLoc'),{childList:true,characterData:true,subtree:true});
-setInterval(()=>{ if(sheetEl.classList.contains('open')) wxLoad(false); },60000);
+new MutationObserver(()=>{ wxLoad(false); }).observe($('sLoc'),{childList:true,characterData:true,subtree:true});
+setInterval(()=>{ if(sheetEl.classList.contains('open')||(++_wxBgTick%5===0)) wxLoad(false); },60000);
 
 // ---------- shared screen helpers ----------
 let cur='setMsg';
